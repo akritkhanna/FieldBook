@@ -1,0 +1,38 @@
+<resources>
+    <string name="app_name">FieldBook</string>
+
+    <!-- Today's visits -->
+    <string name="log_visit">Log visit</string>
+    <string name="sync_now">Sync now</string>
+    <string name="simulate_offline">Simulate offline</string>
+    <string name="simulate_offline_hint">Every upload fails while this is on</string>
+    <string name="no_visits_today">No visits yet today</string>
+    <string name="no_visits_today_hint">Tap Log visit to add your first one</string>
+    <plurals name="waiting_to_sync">
+        <item quantity="one">%1$d waiting to sync</item>
+        <item quantity="other">%1$d waiting to sync</item>
+    </plurals>
+    <string name="visit_summary">%1$s · %2$s</string>
+    <string name="something_went_wrong">Something went wrong</string>
+
+    <!-- Sync status -->
+    <string name="status_pending">Pending</string>
+    <string name="status_syncing">Syncing</string>
+    <string name="status_synced">Synced</string>
+    <string name="status_failed_retrying">Failed · retrying in %1$ds</string>
+
+    <!-- Outcomes -->
+    <string name="outcome_order_placed">Order placed</string>
+    <string name="outcome_follow_up">Follow up</string>
+    <string name="outcome_not_interested">Not interested</string>
+    <string name="outcome_shop_closed">Shop closed</string>
+
+    <!-- Log visit form -->
+    <string name="back">Back</string>
+    <string name="shop_name">Shop name</string>
+    <string name="shop_name_required">Enter the shop name</string>
+    <string name="outcome">Outcome</string>
+    <string name="outcome_required">Choose an outcome</string>
+    <string name="note_optional">Note (optional)</string>
+    <string name="save">Save</string>
+</resources>
