@@ -2,7 +2,7 @@
 
 FieldBook is a small Compose Multiplatform app (Android + iOS) for field agents who visit shops all day. An agent logs each visit on their phone, sees today's visits, and can trust that nothing is lost when the signal drops.
 
-> **Screen recording:** _link coming soon_ <!-- TODO: add the recording link -->
+> **Screen recording:** [Watch the 2-minute demo](docs/demo/fieldbook-demo.mp4), recorded on a Pixel 8 (Android 17). It shows a visit syncing, going offline, visits failing and retrying, the app being killed and reopened, and the visits syncing on their own.
 
 ## What it does
 - **Today's visits:** today's visits (local date), newest first. Each row shows the shop, outcome, time and a sync badge (Pending / Syncing / Synced / Failed · retrying in Ns). A banner shows "N waiting to sync".
@@ -49,10 +49,13 @@ Save ──► Room (PENDING) ──► list updates instantly
 They cover: a save starts PENDING then becomes SYNCED, a failure is recorded and retried after the backoff, the backoff grows and caps at 60s, a retry of an already-received id doesn't duplicate, a SYNCING row is reset on start, concurrent triggers don't double-upload, and "Sync now" skips the backoff.
 
 ## Demoing offline
-1. Turn on **Simulate offline** on the list screen.
-2. Log two or three visits. They show **Pending**, then **Failed · retrying in Ns**, and the banner shows "N waiting to sync".
-3. Kill the app (swipe it away), then reopen it. The visits are still there and still unsynced.
-4. Turn **Simulate offline** off. The visits go **Syncing → Synced** within a few seconds. Some may fail once or twice first, because the stub drops about 40% of calls, and then retry on their own.
+1. Log a visit while online. It goes **Pending → Syncing → Synced**.
+2. Turn on **Simulate offline** on the list screen.
+3. Log two more visits. They show **Failed · retrying in Ns**, and the banner shows "N waiting to sync".
+4. Kill the app (swipe it away in recents), then reopen it. The visits are still there and still unsynced.
+5. Watch them sync. "Simulate offline" is kept only in memory, so it resets to off when the app restarts, much like signal coming back. The visits retry on their own and go **Syncing → Synced**, and **Sync now** skips the backoff wait. Some may fail once or twice first, because the stub drops about 40% of calls.
+
+To show recovery without killing the app, switch **Simulate offline** off instead. That retries everything straight away.
 
 ## Project layout
 All app code is in the `shared` KMP module, under `com.example.fieldbook`:
@@ -68,7 +71,8 @@ Calls only go downward: screens → ViewModels → `VisitRepository` → DAO / A
 - **No real connectivity detection.** The "Simulate offline" switch stands in for it, and backoff plus retries handle real outages.
 - **The list ticks every second** so the retry countdown is live. That's fine for one day's visits.
 - **The fake API forgets what it received** on restart. A re-upload is still safe because it's idempotent.
-- **Default Material 3 colours and type** and vector-drawable icons, to avoid extra dependencies.
+- **FieldBook brand colours on the default Material 3 type scale**, with vector-drawable icons, to avoid extra dependencies.
+- **"Simulate offline" isn't saved.** It resets to off when the app restarts.
 - **Platform database builders aren't expect/actual.** `getDatabaseBuilder(context)` on Android and `getDatabaseBuilder()` on iOS are plain functions called by each host, because the Android one needs a `Context`.
 - **No photos.** The photo stretch was left out of scope.
 
@@ -83,5 +87,5 @@ Calls only go downward: screens → ViewModels → `VisitRepository` → DAO / A
 
 ## Where I stopped
 - The core and the sync tests are done. The Android build and all 9 tests pass.
-- **Not yet checked on a device:** the app hasn't been run on an Android emulator or phone yet.
+- **Checked on Android:** the full offline demo was run on a Pixel 8 (Android 17). See the recording.
 - **iOS is unverified:** it can't be built on Windows. The iOS code (database builder, `MainViewController`, display name) still needs a build on a Mac.
