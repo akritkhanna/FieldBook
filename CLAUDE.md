@@ -37,8 +37,8 @@ gradle/libs.versions.toml
 shared/                KMP module (all app code)
   src/commonMain/kotlin/com/example/fieldbook/
   src/commonMain/composeResources/values/strings.xml
-  src/androidMain/     actuals: Room DB builder
-  src/iosMain/         actuals: Room DB builder + MainViewController
+  src/androidMain/     Room DB builder (needs Context)
+  src/iosMain/         Room DB builder + MainViewController
   src/commonTest/      sync engine tests
 androidApp/            thin Android host
 iosApp/                thin Xcode host
@@ -47,7 +47,7 @@ iosApp/                thin Xcode host
 Package layout:
 ```
 App.kt                      FieldBookTheme + NavHost + routes
-core/database/              AppDatabase, expect fun getDatabaseBuilder()
+core/database/              AppDatabase, buildDatabase()
 core/ui/                    UiState, shared components (status badge, empty state)
 core/util/                  clock/date helpers
 di/AppModule.kt             the single Koin module
@@ -67,7 +67,7 @@ theme/                      FieldBookTheme (Theme.kt, Typography.kt)
 - Calls only go **downward**: Screen → ViewModel → `VisitRepository` (domain interface) → DAO / API / SyncEngine.
 - Screens never touch the DAO or the API. They get ViewModels via `koinViewModel()`.
 - Koin builds everything, from one module in `di/AppModule.kt`.
-- Keep expect/actual minimal: only the Room DB builder.
+- Keep platform code minimal. The Room DB builder is a plain function per platform, not expect/actual, because Android needs a `Context`: `getDatabaseBuilder(context)` in androidMain and `getDatabaseBuilder()` in iosMain. Each host passes it to `initKoin()`, which also starts sync. Android calls it in `FieldBookApplication`, iOS in `MainViewController`. The only expect/actual is the KSP-generated `AppDatabaseConstructor`.
 - ViewModels expose `StateFlow<UiState<T>>` (Idle / Loading / Success / Error).
 - `Clock` and the coroutine dispatcher are injected through Koin, so tests control time.
 - The list ViewModel reaches the "Simulate offline" flag through `VisitRepository`, never the API directly.
@@ -93,3 +93,7 @@ theme/                      FieldBookTheme (Theme.kt, Typography.kt)
 - Android: `./gradlew :androidApp:installDebug`
 - Common tests: `./gradlew :shared:testAndroidHostTest` (on a Mac also `:shared:iosSimulatorArm64Test`)
 - iOS: open `iosApp/` in Xcode on a Mac. iOS can't be built on Windows, so iOS code is checked on a Mac.
+
+## Testing notes
+- Sync tests use `FakeVisitDao` and `ControllableApi` (commonTest). Keep the fake DAO's queries in step with the SQL in `VisitDao`.
+- `SyncEngine` runs in `backgroundScope` in tests. `advanceUntilIdle()` ignores that scope, so use `runBackgroundWork()` or `advanceTimeBy` + `runCurrent`.
