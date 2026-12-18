@@ -1,4 +1,4 @@
-rootProject.name = "FieldBook"
+rootProject.name = "Fieldbook"
 
 pluginManagement {
     repositories {

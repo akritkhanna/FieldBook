@@ -27,7 +27,8 @@ FieldBook is a Compose Multiplatform demo app for Android and iOS. Field agents 
 Icons are small vector drawables in `composeResources/drawable`. Don't add Material Icons.
 
 ## Naming
-- App name **FieldBook**: Android label, iOS display name, the `app_name` string resource, and `rootProject.name`.
+- App name **FieldBook**: Android label, iOS display name and the `app_name` string resource.
+- `rootProject.name` stays `Fieldbook`, matching the folder name. A case-only difference (`FieldBook`) breaks Android Studio sync on Windows with "Can't find module entity for Fieldbook.androidApp".
 - Base package: `com.example.fieldbook`. The Android `applicationId` and iOS bundle id stay as they are.
 - The KMP module is called `shared`. Don't rename it.
 
